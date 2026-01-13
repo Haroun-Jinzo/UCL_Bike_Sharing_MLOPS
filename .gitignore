@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+data/raw/*.csv
+data/processed/
+*.pkl
+*.h5
+mlruns/
+.zen/
+.ipynb_checkpoints
+.DS_Store
+*.log
+.dvc/cache

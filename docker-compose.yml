@@ -1,0 +1,56 @@
+services:
+  # Training service
+  train:
+    build: .
+    container_name: bike-train
+    command: python src/models/train.py --model dense --epochs 20
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./mlruns:/app/mlruns
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - mlflow
+
+  # MLflow tracking server
+  mlflow:
+    build: .
+    container_name: bike-mlflow
+    command: mlflow server --host 0.0.0.0 --port 5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/app/mlruns
+
+  # API service (v1)
+  api-v1:
+    build: .
+    container_name: bike-api-v1
+    command: uvicorn src.api.app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models
+      - ./data/processed:/app/data/processed
+    environment:
+      - MODEL_VERSION=v1
+      - MODEL_PATH=/app/models/model_dense.pth
+      - MODEL_TYPE=dense
+
+  # API service (v2) - for update simulation
+  api-v2:
+    build: .
+    container_name: bike-api-v2
+    command: uvicorn src.api.app:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./models:/app/models
+      - ./data/processed:/app/data/processed
+    environment:
+      - MODEL_VERSION=v2
+      - MODEL_PATH=/app/models/model_optuna_best.pth
+      - MODEL_TYPE=dense
+    profiles:
+      - v2  # Only start with --profile v2
