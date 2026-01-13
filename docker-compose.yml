@@ -1,4 +1,19 @@
 services:
+  # ZenML server for pipeline visualization
+  zenml:
+    image: zenmldocker/zenml-server:latest
+    container_name: bike-zenml
+    ports:
+      - "8080:8080"
+    environment:
+      - ZENML_SERVER_DEPLOYMENT_TYPE=docker
+      - ZENML_STORE_URL=sqlite:///zenml/zenml.db
+      - ZENML_DEFAULT_USER_NAME=admin
+      - ZENML_DEFAULT_USER_PASSWORD=admin
+    volumes:
+      - zenml_data:/zenml
+    restart: unless-stopped
+
   # Training service
   train:
     build: .
@@ -10,8 +25,10 @@ services:
       - ./mlruns:/app/mlruns
     environment:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - ZENML_STORE_URL=http://zenml:8080
     depends_on:
       - mlflow
+      - zenml
 
   # MLflow tracking server
   mlflow:
@@ -23,9 +40,11 @@ services:
     volumes:
       - ./mlruns:/app/mlruns
 
-  # API service (v1)
+  # API service (v1) - Lightweight build
   api-v1:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.api
     container_name: bike-api-v1
     command: uvicorn src.api.app:app --host 0.0.0.0 --port 8000
     ports:
@@ -40,7 +59,9 @@ services:
 
   # API service (v2) - for update simulation
   api-v2:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.api
     container_name: bike-api-v2
     command: uvicorn src.api.app:app --host 0.0.0.0 --port 8001
     ports:
@@ -54,3 +75,6 @@ services:
       - MODEL_TYPE=dense
     profiles:
       - v2  # Only start with --profile v2
+
+volumes:
+  zenml_data:

@@ -137,6 +137,13 @@ class BatchPredictionInput(BaseModel):
     samples: List[PredictionInput]
 
 
+def infer_dense_architecture(state_dict):
+    """Infer Dense model architecture from saved weights"""
+    # Get units from first layer weight shape
+    units = state_dict['model.0.weight'].shape[0]
+    return units
+
+
 @app.on_event("startup")
 async def load_model():
     """Load model and scaler on startup"""
@@ -150,18 +157,25 @@ async def load_model():
         feature_names = joblib.load('data/processed/feature_names.pkl')
         input_dim = len(feature_names)
         
+        # Load state dict first to infer architecture
+        state_dict = torch.load(model_path, map_location=device)
+        
         # Create model architecture
         if model_type == 'dense':
-            model = DenseModel(input_dim)
+            # Infer units from saved model
+            units = infer_dense_architecture(state_dict)
+            logger.info(f"Inferred architecture: units={units}")
+            model = DenseModel(input_dim, units=units)
         elif model_type == 'conv':
             model = Conv1DModel(input_dim)
         elif model_type == 'lstm':
             model = LSTMModel(input_dim)
         else:
-            model = DenseModel(input_dim)  # Default
+            units = infer_dense_architecture(state_dict)
+            model = DenseModel(input_dim, units=units)
         
         # Load weights
-        model.load_state_dict(torch.load(model_path, map_location=device))
+        model.load_state_dict(state_dict)
         model.to(device)
         model.eval()
         
