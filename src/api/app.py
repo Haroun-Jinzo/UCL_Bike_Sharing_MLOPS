@@ -114,15 +114,16 @@ class PredictionInput(BaseModel):
     hr: int = Field(..., ge=0, le=23, description="Hour of day (0-23)")
     mnth: int = Field(..., ge=1, le=12, description="Month (1-12)")
     
-    class Config:
-        json_schema_extra = {
-            "example": {
+    model_config = {
+        "json_schema_extra": {
+            "examples": [{
                 "season": 1, "yr": 0, "holiday": 0, "weekday": 6,
                 "workingday": 0, "weathersit": 1, "temp": 0.24,
                 "atemp": 0.29, "hum": 0.81, "windspeed": 0.0,
                 "hr": 10, "mnth": 1
-            }
+            }]
         }
+    }
 
 
 class PredictionOutput(BaseModel):
