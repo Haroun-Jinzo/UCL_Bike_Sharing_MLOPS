@@ -1,7 +1,3 @@
-"""
-Demo script: API v1 → v2 upgrade and rollback simulation
-This script demonstrates model versioning with rollback capability.
-"""
 import requests
 import time
 import subprocess

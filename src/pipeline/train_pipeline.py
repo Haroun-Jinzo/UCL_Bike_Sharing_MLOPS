@@ -1,7 +1,3 @@
-"""
-ZenML Pipeline: Data → Train → Evaluate → Export - PyTorch version
-Compatible with ZenML 0.56.4 - Fixed artifact handling
-"""
 import numpy as np
 import torch
 import torch.nn as nn

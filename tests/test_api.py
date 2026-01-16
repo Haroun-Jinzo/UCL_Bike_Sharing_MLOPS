@@ -1,6 +1,3 @@
-"""
-Tests for Bike Sharing API
-"""
 import pytest
 import numpy as np
 import sys

@@ -1,6 +1,3 @@
-"""
-Optuna hyperparameter optimization - PyTorch version
-"""
 import numpy as np
 import torch
 import torch.nn as nn
@@ -44,7 +41,6 @@ def load_data():
 
 
 def objective(trial):
-    """Optuna objective function"""
     
     # Load data
     X_train, X_test, y_train, y_test = load_data()

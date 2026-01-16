@@ -1,7 +1,3 @@
-"""
-FastAPI application for bike sharing prediction - PyTorch version
-Supports model versioning (v1, v2) and rollback
-"""
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 import numpy as np
